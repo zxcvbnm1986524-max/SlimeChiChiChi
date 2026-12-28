@@ -326,8 +326,9 @@ v3.0 的四大页面与全部功能（内存优化、硬盘清理、硬件检测
 
 ## 直接使用
 
-- 编译好的程序：[dist/史莱姆吃吃吃.exe](dist/史莱姆吃吃吃.exe)（498,688 字节，产品名/文件版本 5.1.0.0）。
-- SHA-256：`7800619C132B652AA750C2567B78149A75072B3B1294493595DD93C1054E78E7`。
+- 安装包：`release\史莱姆吃吃吃-Setup-5.2.0.exe`（2,978,173 字节，产品名/文件版本 5.2.0.0；重建方法见下方[安装包](#安装包)）。
+- 免安装版：`dist\史莱姆吃吃吃.exe`（566,272 字节，产品名/文件版本 5.2.0.0；SHA-256 `29BA31784947B87507FECFD3A00FA71ED74A15F0F883AAADD0974D4C328270E7`）。
+- 说明：`dist\`、`release\` 是本机构建产物，已列入 `.gitignore`、不在仓库中；克隆后请按下方“命令行与构建”自行生成。
 - 运行需要 `dist` 目录完整：exe + `Microsoft.Web.WebView2.Core.dll` + `Microsoft.Web.WebView2.WinForms.dll` + `WebView2Loader.dll` + `web\` 文件夹 + `data\`。界面由 WebView2 承载，系统需装有 **Microsoft Edge WebView2 Runtime**（Windows 11 通常自带；Windows 10 可从微软官网安装 Evergreen Runtime）。
 - 目标系统：Windows 10/11 x64，.NET Framework 4.x；当前构建由 Windows 自带 C# 5 编译器（`%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`）编译，前端由 Vite 打包。
 - 桌面快捷方式“史莱姆吃吃吃”仍指向这个 `dist` 中的 exe，直接双击即可。
@@ -417,6 +418,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Clean
 ```
 
 需要 Windows 自带的 .NET Framework 4.x `csc.exe`、Node.js（脚本依次查找 `SLIME_NODE_DIR` 环境变量、`%TEMP%\opencode\buildtools\node\*`、PATH）以及 `web\node_modules`（在 `web\` 下执行一次 `npm install`，其中已包含 `@thegw/liquidglass-vue`）。WebView2 SDK 的 DLL 已放在 `lib\webview2\`。加 `-Clean` 会用 Python + Pillow 从 `assets\slime-source.png` 重新生成图标。构建脚本是 ASCII，exe 的中文文件名通过 UTF-8 Base64 生成，输出在 `dist\史莱姆吃吃吃.exe`。图标仍嵌入原始史莱姆素材（`/resource`），没有重画角色。
+
+### 安装包
+
+```powershell
+# 1) 先生成或更新 dist\（注意：build.ps1 收尾会删除 dist\data，运行前先备份正在使用的设置/历史）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+
+# 2) 用 Inno Setup 6.3+ / 7.x 编译安装包；未传 -Iscc 时会自动查找常见安装位置与 PATH 中的 ISCC.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build_installer.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build_installer.ps1 -Iscc "C:\Program Files (x86)\Inno Setup 7\ISCC.exe"
+```
+
+- 脚本：[tools/installer.iss](tools/installer.iss)（Inno Setup 脚本，中文语言文件为同目录的 `ChineseSimplified.isl`）与 [tools/build_installer.ps1](tools/build_installer.ps1)（纯 ASCII；只打包现有 `dist\`，不会调用 `build.ps1`）。
+- 产物：`release\史莱姆吃吃吃-Setup-5.2.0.exe`，2,978,173 字节，版本 5.2.0.0；SHA-256 `6FBA3330C1D9DC5EF99A206205EC20B84F7E6A5BB5B7315C68476B5CF978BC5B`。
+- 打包内容：`dist\史莱姆吃吃吃.exe` + 3 个 WebView2 DLL + `dist\web\`；**不包含 `dist\data`**（设置、历史、关机记录等用户数据）。
+- 安装：按用户安装（不需要管理员），默认装到 `%LOCALAPPDATA%\Programs\史莱姆吃吃吃`，创建开始菜单组“史莱姆吃吃吃”；桌面快捷方式是可选任务，默认不勾选。装在用户目录是因为应用把设置与历史写到 `<exe 目录>\data`，装到 Program Files 下标准权限无法写入。
+- 升级：同一 AppId 覆盖安装；安装前只清 `{app}\web` 的旧前端文件，不触碰 `{app}\data`。
+- 卸载：删除安装目录（含 `data\`）、`%LOCALAPPDATA%\SlimeChiChiChi`（WebView2 用户数据）与 HKCU Run 值 `SlimeChiChiChi`，并尝试用 `schtasks /Delete` 删除 `SlimeChiChiChi_AdminLaunch` 计划任务。最后一项是尽力而为：非提权卸载器无权删除该最高权限任务，此时任务会保留，不影响卸载。
+- 已验证：Inno Setup 7.1.1 编译无警告；4 次静默安装 + 卸载（默认目录、自定义目录、含中文路径）后安装目录、卸载注册项、开始菜单组、`%LOCALAPPDATA%\SlimeChiChiChi` 均被清理，卸载器的 `reg.exe` 与 `schtasks.exe` 调用都已执行。
+- 未实测：桌面快捷方式任务（默认不选）、安装后从开始菜单启动应用、覆盖升级是否保留 `data\`、HKCU Run 值存在时的删除（测试时未写入该值）。
+- 已知注意点：在作者的自动化沙箱中，直接从项目目录启动安装包会以退出码 1 结束（无法创建临时目录，错误 5），同一文件的副本放到 `%TEMP%` 下可正常安装，判断为沙箱环境限制；若在资源管理器里双击遇到同样问题，可先把安装包复制到桌面或临时目录再运行。
 
 ### 自动测试
 
