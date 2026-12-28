@@ -1,0 +1,22 @@
+# 依赖与前端构建产物
+web/node_modules/
+web/dist/
+
+# 发布产物与安装包（由 build.ps1 / tools/build_installer.ps1 生成）
+dist/
+release/
+
+# 旧版备份
+_backup_v3/
+
+# 本机运行数据与日志
+dist/data/
+*.log
+*.tmp
+
+# 编辑器 / 系统杂项
+.vs/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1 @@
+WebView2 SDK 1.0.4443.33 (Microsoft.Web.WebView2.Core.dll / Microsoft.Web.WebView2.WinForms.dll from lib\net462, WebView2Loader.dll from runtimes\win-x64\native). build.ps1 copies these next to the exe.

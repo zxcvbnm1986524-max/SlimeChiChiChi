@@ -1,0 +1,99 @@
+:root { color-scheme: light; }
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: #eef1f8; color: #16233d; font-size: 13px; line-height: 1.4;
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased; user-select: none; cursor: default; overflow: hidden;
+}
+* { box-sizing: border-box; }
+button { font-family: inherit; }
+img { -webkit-user-drag: none; }
+
+/* ---------------------------------------------------------------- app frame */
+.app {
+  position: relative; width: 1200px; height: 780px; overflow: hidden; background: #eef1f8;
+  animation: appOpen .5s cubic-bezier(.2, 1.08, .3, 1) both;
+}
+/* Closing keeps the wallpaper fully opaque: only the shell (nav, cards, overlays) eases out
+   for a moment and the host hides the window right after. Fading the whole app to transparent
+   used to leave a flat, empty-coloured window on screen while the WebView was torn down. */
+.app.closing { pointer-events: none; }
+.app.closing .shell { animation: shellClose .16s cubic-bezier(.4, 0, .7, 1) both; }
+.app.closing .wallpaper { animation: wallClose .2s ease both; }
+@keyframes appOpen {
+  0% { opacity: 0; transform: scale(.92) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes shellClose {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(.985) translateY(5px); }
+}
+@keyframes wallClose {
+  0% { opacity: 1; }
+  100% { opacity: .72; }
+}
+
+/* ---------------------------------------------------------------- live acrylic backdrop
+   When the host enables the Windows acrylic backdrop (near-white tint), the real desktop
+   wallpaper — animated ones included — is visible, blurred, behind the frosted white page.
+   The glass engine paints its canvases by re-drawing the DOM behind each host. When no ancestor
+   has a background colour (the live page is see-through), it fills the sample with the colour
+   scheme of <html>; index.html must therefore stay light, or every canvas comes out as dark
+   grey glass. With a light scheme the engine samples the white base plus the pastel pools and
+   draws the same liquid glass as the library website. The canvases keep a little transparency
+   in live mode, so the real acrylic also glows through the glass. */
+.app.live [data-glass-host] > canvas { opacity: .62; }
+.app.live :where([data-glass-host]) { color: #14213A; }
+.app.live .p-note { color: rgba(30, 48, 84, .62); }
+
+/* ---------------------------------------------------------------- wallpaper */
+.wallpaper {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  background: linear-gradient(50deg, #fafbfe 0%, #e8eefa 50%, #fafbfe 100%);
+}
+.pool { position: absolute; border-radius: 50%; }
+.scrim { position: absolute; inset: 0; pointer-events: none; }
+.drop { position: absolute; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .9) 0 11%, rgba(255, 255, 255, .34) 24%, rgba(255, 255, 255, .08) 58%, transparent 72%);
+  box-shadow: 0 0 12px rgba(255, 255, 255, .4); }
+.caustic { position: absolute; border-radius: 50%; transform-origin: 50% 50%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .1) 25%, rgba(255, 255, 255, .26) 52%, rgba(255, 255, 255, .09) 78%, transparent 100%);
+  filter: blur(28px); }
+.vignette { position: absolute; inset: 0;
+  background: radial-gradient(125% 95% at 56% 44%, transparent 52%, rgba(36, 56, 108, .12) 100%); }
+
+/* ---------------------------------------------------------------- shell */
+.shell { position: relative; z-index: 1; display: flex; width: 100%; height: 100%; }
+.main { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+/* ---------------------------------------------------------------- page backdrop + swap
+   One persistent hybrid GlassCard sits behind every page, like the library website's glass
+   cards. It keeps its own liquid-glass canvas alive across page changes, so the backdrop
+   never blinks to the bare wallpaper and the glass rim stays put while the content swaps.
+   Glass canvases cannot travel with an animated page (they snapshot the DOM behind them),
+   and fading a page from opacity 0 also hides its data for the animation's duration; so
+   pages are swapped synchronously inside the fixed stage with no enter/leave animation. */
+.stage-card {
+  position: relative; flex: 1; min-height: 0; margin: 0 22px 16px; padding: 10px 10px 8px;
+  display: flex; flex-direction: column; border-radius: 28px; overflow: hidden;
+}
+.stage { position: relative; flex: 1; min-height: 0; min-width: 0; }
+.page-slot { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.page-slot.active { visibility: visible; pointer-events: auto; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app, .app.closing .shell, .app.closing .wallpaper { animation: none; }
+}
+
+/* ---------------------------------------------------------------- shared page bits */
+.p-card { border-radius: 24px; }
+.p-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 22px; flex: none; }
+.p-title { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: #16233d; letter-spacing: .01em; }
+.p-title .ico { color: #2f5bd0; }
+.p-note { font-size: 10.5px; color: rgba(30, 48, 84, .66); white-space: nowrap; }
+
+/* slim scrollbars inside glass panels */
+.scroll-y { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(30, 54, 110, .26) transparent; }
+.scroll-y::-webkit-scrollbar { width: 6px; }
+.scroll-y::-webkit-scrollbar-thumb { background: rgba(30, 54, 110, .26); border-radius: 3px; }
+.scroll-y::-webkit-scrollbar-track { background: transparent; }

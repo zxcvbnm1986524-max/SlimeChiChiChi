@@ -1,0 +1,20 @@
+=== 史莱姆吃吃吃 · 硬件检测快照 ===
+时间: 2026-12-26 19:33:07
+系统: Windows 11 家庭版 中文版 (Build 26300)
+主板: COLORFUL P16 I5X3
+运行时间: 18小时 12分
+
+[CPU] 13th Gen Intel(R) Core(TM) i7-13620H
+  规格: 10 核 16 线程 | 基准 2400 MHz | 实时 2761 MHz (115%) | 使用率 6.6%
+  系统热区温度: 58.1 °C
+
+[GPU] NVIDIA GeForce RTX 5060 Laptop GPU (驱动 32.0.16.2147)
+  核心频率: 180/3090 MHz | 显存频率: 405/12001 MHz | 使用率: 0%
+  温度: 46.0 °C | 功耗: 3.8 W | 显存: 538 MB / 7.96 GB
+[GPU] Intel(R) UHD Graphics (驱动 32.0.101.7082)
+  3D 使用率: 18% | 显存: 2.00 GB
+
+[RAM] 9.92 GB / 15.71 GB (DDR5-5200 · 单通道 · Micron)
+[DISK] YMTC PC411-2TB-B
+  C: (Windows) 可用 382.36 GB / 总共 462.60 GB
+  D: (新加卷) 可用 1172.86 GB / 总共 1430.79 GB
